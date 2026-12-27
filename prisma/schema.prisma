@@ -1,0 +1,33 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Transaction {
+  id              String   @id @default(cuid())
+  title           String
+  type            String   // "income" | "expense"
+  sourceOrBucket  String   // income: Gaji/THR/dll | expense: "needs" | "wants" | "savings"
+  subCategory     String?
+  amount          Int
+  transactionDate DateTime @default(now())
+  notes           String?
+  createdAt       DateTime @default(now())
+
+  @@map("transactions")
+}
+
+model BudgetSetting {
+  id         Int      @id @default(1)
+  needsPct   Int      @default(50)
+  wantsPct   Int      @default(30)
+  savingsPct Int      @default(20)
+  updatedAt  DateTime @updatedAt
+
+  @@map("budget_settings")
+}
