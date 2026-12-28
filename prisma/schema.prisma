@@ -19,15 +19,36 @@ model Transaction {
   notes           String?
   createdAt       DateTime @default(now())
 
+  userId          String?  @map("user_id") @db.Uuid
+  user            Profile? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
   @@map("transactions")
 }
 
 model BudgetSetting {
-  id         Int      @id @default(1)
+  id         Int      @id @default(autoincrement())
   needsPct   Int      @default(50)
   wantsPct   Int      @default(30)
   savingsPct Int      @default(20)
   updatedAt  DateTime @updatedAt
 
+  userId     String?  @unique @map("user_id") @db.Uuid
+  user       Profile? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@map("budget_settings")
+}
+
+model Profile {
+  id             String          @id @db.Uuid
+  email          String          @unique
+  fullName       String?         @map("full_name")
+  avatarUrl      String?         @map("avatar_url")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  transactions   Transaction[]
+  budgetSetting  BudgetSetting?
+
+  @@map("profiles")
 }

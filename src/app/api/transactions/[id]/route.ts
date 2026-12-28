@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   formatZodErrors,
   transactionPartialSchema,
@@ -12,6 +13,15 @@ type RouteContext = {
 };
 
 export async function PUT(request: NextRequest, context: RouteContext) {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { id } = await context.params;
   if (!id.trim()) {
     return NextResponse.json(
@@ -40,7 +50,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   }
 
   try {
-    const existing = await prisma.transaction.findUnique({ where: { id } });
+    const existing = await prisma.transaction.findFirst({
+      where: { id, userId: user.id },
+    });
     if (!existing) {
       return NextResponse.json(
         { error: "Transaksi tidak ditemukan" },
@@ -76,7 +88,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     }
 
     const updated = await prisma.transaction.update({
-      where: { id },
+      where: { id: existing.id },
       data: {
         title: validated.data.title,
         type: validated.data.type,
@@ -100,6 +112,15 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 }
 
 export async function DELETE(_request: NextRequest, context: RouteContext) {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { id } = await context.params;
   if (!id.trim()) {
     return NextResponse.json(
@@ -109,7 +130,19 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
   }
 
   try {
-    await prisma.transaction.delete({ where: { id } });
+    const existing = await prisma.transaction.findFirst({
+      where: { id, userId: user.id },
+      select: { id: true },
+    });
+
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Transaksi tidak ditemukan" },
+        { status: 404 }
+      );
+    }
+
+    await prisma.transaction.delete({ where: { id: existing.id } });
     return NextResponse.json({
       message: "Transaksi berhasil dihapus",
       id,

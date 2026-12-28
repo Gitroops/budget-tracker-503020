@@ -1,6 +1,13 @@
 "use client";
 
-import { Plus, SlidersHorizontal, ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import {
+  Plus,
+  SlidersHorizontal,
+  ArrowDownLeft,
+  ArrowUpRight,
+  UserRound,
+} from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 import type { BudgetSettingRecord, BudgetSummary } from "@/lib/types";
 
@@ -32,13 +39,20 @@ export function BudgetHeader({
       <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
         <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0 space-y-3">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <p className="text-sm font-semibold tracking-tight text-[var(--ink)]">
                 Kas {ratioLabel}
               </p>
               <span className="text-sm text-[var(--ink-muted)]">
                 {activeMonthLabel}
               </span>
+              <Link
+                href="/account"
+                className="ml-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--paper)] px-2.5 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-muted)] sm:ml-2"
+              >
+                <UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Akun</span>
+              </Link>
             </div>
 
             <div>

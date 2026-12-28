@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   formatZodErrors,
   transactionSchema,
@@ -36,6 +37,15 @@ function buildBucketSummary(
 }
 
 export async function GET(request: NextRequest) {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { searchParams } = new URL(request.url);
   const typeParam = searchParams.get("type");
   const sourceOrBucketParam = searchParams.get("sourceOrBucket");
@@ -60,9 +70,10 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const periodWhere: Prisma.TransactionWhereInput = dateRange
-    ? { transactionDate: dateRange }
-    : {};
+  const periodWhere: Prisma.TransactionWhereInput = {
+    userId: user.id,
+    ...(dateRange ? { transactionDate: dateRange } : {}),
+  };
 
   const listWhere: Prisma.TransactionWhereInput = { ...periodWhere };
   if (typeParam) {
@@ -90,9 +101,9 @@ export async function GET(request: NextRequest) {
         select: { type: true, sourceOrBucket: true, amount: true },
       }),
       prisma.budgetSetting.upsert({
-        where: { id: 1 },
+        where: { userId: user.id },
         update: {},
-        create: { id: 1, needsPct: 50, wantsPct: 30, savingsPct: 20 },
+        create: { userId: user.id, needsPct: 50, wantsPct: 30, savingsPct: 20 },
       }),
     ]);
 
@@ -155,6 +166,15 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -184,6 +204,7 @@ export async function POST(request: NextRequest) {
         amount: parsed.data.amount,
         transactionDate: parsed.data.transactionDate ?? new Date(),
         notes: parsed.data.notes,
+        userId: user.id,
       },
     });
 

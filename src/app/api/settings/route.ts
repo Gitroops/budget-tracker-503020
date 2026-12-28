@@ -1,21 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { budgetSettingSchema, formatZodErrors } from "@/lib/validation";
 
 const DEFAULT_BUDGET_SETTING = {
-  id: 1,
   needsPct: 50,
   wantsPct: 30,
   savingsPct: 20,
 } as const;
 
 export async function GET() {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const settings = await prisma.budgetSetting.upsert({
-      where: { id: DEFAULT_BUDGET_SETTING.id },
+      where: { userId: user.id },
       update: {},
       create: {
-        id: DEFAULT_BUDGET_SETTING.id,
+        userId: user.id,
         needsPct: DEFAULT_BUDGET_SETTING.needsPct,
         wantsPct: DEFAULT_BUDGET_SETTING.wantsPct,
         savingsPct: DEFAULT_BUDGET_SETTING.savingsPct,
@@ -33,6 +42,15 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -54,14 +72,14 @@ export async function PUT(request: NextRequest) {
 
   try {
     const updated = await prisma.budgetSetting.upsert({
-      where: { id: DEFAULT_BUDGET_SETTING.id },
+      where: { userId: user.id },
       update: {
         needsPct: parsed.data.needsPct,
         wantsPct: parsed.data.wantsPct,
         savingsPct: parsed.data.savingsPct,
       },
       create: {
-        id: DEFAULT_BUDGET_SETTING.id,
+        userId: user.id,
         needsPct: parsed.data.needsPct,
         wantsPct: parsed.data.wantsPct,
         savingsPct: parsed.data.savingsPct,
