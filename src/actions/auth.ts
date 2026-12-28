@@ -82,7 +82,7 @@ export async function signUpAction(
 
   if (shouldRedirect) {
     revalidatePath("/", "layout");
-    redirect("/account");
+    redirect("/");
   }
 
   return {};
@@ -131,7 +131,7 @@ export async function loginAction(
   }
 
   revalidatePath("/", "layout");
-  redirect("/account");
+  redirect("/");
 }
 
 export async function logoutAction(): Promise<void> {
