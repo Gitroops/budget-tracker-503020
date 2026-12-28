@@ -1,3 +1,4 @@
+export const instant = false;
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { BudgetDashboard } from "@/components/BudgetDashboard";
