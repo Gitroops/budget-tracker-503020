@@ -40,3 +40,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+
+# AI tools
+.agents/
+.claude/
+.cursor/
+.devin/
+.omc/
+AGENTS.md
+CLAUDE.md
